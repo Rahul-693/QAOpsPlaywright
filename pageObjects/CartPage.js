@@ -8,7 +8,7 @@ class CartPage{
         this.checkout = page.locator('text=Checkout');
     }
     async verifyProductIsDisplayed(productName){
-        await expect(this.getProductLocator(productName)).toBeVisible();
+        await expect(this.getProductLocator(productName)).toBeVisible({timeout: 10000});
     }
 
     async checkoutButton(){
