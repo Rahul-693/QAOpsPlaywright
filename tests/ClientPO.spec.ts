@@ -4,6 +4,7 @@ import {POManager} from '../pageObjects_ts/POManager';
 const {registerTestUser} = require('../utils/registerTestUser');
 const dataset = JSON.parse(JSON.stringify(require("../utils/placeOrderTestData.json")));
 
+
 for(const data of dataset){
 test(`Client login test for ${data.productName}`, async ({page}) => {
     const poManager = new POManager(page);
