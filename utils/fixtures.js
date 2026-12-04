@@ -15,7 +15,11 @@ exports.customTest = base.test.extend({
     await page.locator('//input[@id="login"]').click();
     await page.waitForLoadState('networkidle');
 
-    await use(page);
+    try {
+        await use(page);
+    } finally {
+        await context.close();
+    }
     },
 
     createOrder: async({}, use) => {

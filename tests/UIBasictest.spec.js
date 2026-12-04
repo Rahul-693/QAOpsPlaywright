@@ -8,9 +8,9 @@ test('First Playwright Test', async ({browser}) => {
 });
 
 test('Page Playwright Test', async ({page}) => {
-    await page.goto('https://google.com');
+    await page.goto('https://example.com');
     console.log(await page.title());
-    await expect(page).toHaveTitle('Google');
+    await expect(page).toHaveTitle('Example Domain');
 });
 
 test('Rahul Shetty login page', async ({page}) => {
@@ -36,21 +36,22 @@ test('Rahul Shetty login page', async ({page}) => {
 });
 
 test('Practise page test', async ({page}) => {
+    const email = `levi.ackerman.${Date.now()}@example.com`;
     await page.goto("https://rahulshettyacademy.com/client/#/auth/login");
     await page.locator('//a[@routerlink="/auth/register"]').click();
     await page.locator('//input[@id="firstName"]').fill('Levi');
     await page.locator('//input[@id="lastName"]').fill('Ackerman');
-    await page.locator('//input[@id="userEmail"]').fill('levi.ackerman@example.com');
+    await page.locator('//input[@id="userEmail"]').fill(email);
     await page.locator('//input[@id="userMobile"]').fill('1234567890');
+    await page.getByRole('combobox').selectOption({label: 'Engineer'});
+    await page.getByRole('radio', {name: 'Male', exact: true}).check();
     await page.locator('//input[@id="userPassword"]').fill('AttackOnTitan@123');
     await page.locator('//input[@id="confirmPassword"]').fill('AttackOnTitan@123');
     await page.locator('//input[@type="checkbox"]').check();
-    await page.locator('//input[@id="login"]').click();
+    await page.getByRole('button', {name: 'Register'}).click();
 
-    await page.locator('//button[@routerlink="/auth"]').click();
-    // await page.locator('//button[text()="Login"]').click();
-
-    await page.locator('//input[@id="userEmail"]').fill('levi.ackerman@example.com');
+    await page.getByText('Login here').click();
+    await page.locator('//input[@id="userEmail"]').fill(email);
     await page.locator('//input[@id="userPassword"]').fill('AttackOnTitan@123');
     await page.locator('//input[@id="login"]').click();
 
@@ -59,7 +60,8 @@ test('Practise page test', async ({page}) => {
 test('UI Controls', async ({page}) => {
     await page.goto('https://rahulshettyacademy.com/loginpagePractise/');
     await page.locator('//span[@class="checkmark"]').nth(1).click();
-    await page.locator('//button[@id="okayBtn"]').click();
+    await page.getByRole('button', {name: 'Okay'}).click();
+    await expect(page.locator('#myModal')).toBeHidden();
     const dropdown = page.locator('//select[@class="form-control"]');
     await dropdown.selectOption('Teacher');
     const checkbox = page.locator('#terms');

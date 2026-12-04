@@ -2,15 +2,13 @@ const {test, expect} = require('@playwright/test');
 const {POManager} = require('../pageObjects/POManager');
 const dataset = JSON.parse(JSON.stringify(require("../utils/placeOrderTestData.json")));
 
+//text file to json file conversion
 for(const data of dataset){
 test(`Client login test for ${data.productName}`, async ({page}) => {
-    
-
     const poManager = new POManager(page);
     const loginPage = poManager.getLoginPage();
     await loginPage.goTo();
     await loginPage.valideLogin(data.username, data.password);
-    
     
     const dashboardPage = poManager.getDashboardPage();
     await dashboardPage.searchProductAddCart(data.productName);

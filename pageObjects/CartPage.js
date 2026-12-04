@@ -1,5 +1,6 @@
 const {test, expect} = require('@playwright/test');
 
+//final commit
 class CartPage{
     constructor(page){
         this.page = page;
@@ -8,9 +9,8 @@ class CartPage{
         this.checkout = page.locator('text=Checkout');
     }
     async verifyProductIsDisplayed(productName){
-        await this.cartProducts.waitFor();
-        const bool = await this.getProductLocator(productName).isVisible();
-        expect(bool).toBeTruthy();
+        await this.page.waitForLoadState('networkidle');
+        await expect(this.getProductLocator(productName)).toBeVisible({timeout: 10000});
     }
 
     async checkoutButton(){

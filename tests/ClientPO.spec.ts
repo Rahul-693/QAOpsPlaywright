@@ -1,17 +1,16 @@
 import {test, expect} from '@playwright/test';
 
 import {POManager} from '../pageObjects_ts/POManager';
+const {registerTestUser} = require('../utils/registerTestUser');
 const dataset = JSON.parse(JSON.stringify(require("../utils/placeOrderTestData.json")));
+
 
 for(const data of dataset){
 test(`Client login test for ${data.productName}`, async ({page}) => {
-    
-
     const poManager = new POManager(page);
     const loginPage = poManager.getLoginPage();
-    await loginPage.goTo();
-    await loginPage.valideLogin(data.username, data.password);
-    
+    const email = await registerTestUser(page, data.password);
+    await loginPage.valideLogin(email, data.password);
     
     const dashboardPage = poManager.getDashboardPage();
     await dashboardPage.searchProductAddCart(data.productName);
@@ -29,7 +28,7 @@ test(`Client login test for ${data.productName}`, async ({page}) => {
 
     const ordersHistoryPage = poManager.getOrdersHistoryPage();
     await ordersHistoryPage.searchOrderAndSelect(orderedId);
-    expect(orderedId.includes(await ordersHistoryPage.getOrderId())).toBeTruthy()
+    expect(orderedId.includes(await ordersHistoryPage.getOrderId())).toBeTruthy();
 
 })
 

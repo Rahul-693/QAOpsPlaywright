@@ -1,5 +1,5 @@
 const {test, expect} = require('@playwright/test');
-
+// Api Testing
 let webContext;
 test.beforeAll( async({browser})=>{
 
@@ -20,19 +20,13 @@ test('Client login test', async () => {
     const page = await webContext.newPage();
     await page.goto('https://rahulshettyacademy.com/client/');
     const products = page.locator(".card-body");
-    const titles = await page.locator('//div[@class="card-body"]/h5/b').allTextContents();
-    console.log(titles);
-    const count = await products.count();
-    for (let i=0;i<count;++i){
-        if(await products.nth(i).locator("b").textContent() === productName){
-            await products.nth(i).locator("text= Add To Cart").click();
-            break;
-        }
-    }
-    await page.locator('[routerlink*="cart"]').click();
-    await page.locator('div li').first().waitFor();
-    const bool = await page.locator('h3:has-text("ZARA COAT 3")').isVisible();
-    expect(bool).toBeTruthy();
+    const product = products.filter({hasText: productName});
+    await expect(products.first()).toBeVisible();
+    await expect(product).toHaveCount(1);
+    await product.getByRole('button', {name: /Add To Cart/i}).click();
+    await page.locator('[routerlink*="/cart"]').click();
+    await expect(page.getByRole('heading', {name: 'My Cart'})).toBeVisible();
+    await expect(page.getByRole('heading', {name: productName})).toBeVisible();
     await page.locator('text=Checkout').click();
     await page.locator('[placeholder*="Country"]').pressSequentially('ind');
     const dropdown = page.locator(".ta-item");

@@ -38,9 +38,12 @@ export class OrderReviewPage{
     async submitAndGetOrderId(){
         await this.submitButton.click();
         await expect(this.orderConfirmationText).toHaveText(" Thankyou for the order. ");
-        let orderContentText: any;
-        orderContentText = await this.orderContent.textContent();
-        const orderId = orderContentText.split(" ")[2];
+        await expect(this.orderContent).toHaveCount(1);
+        const orderContentText = await this.orderContent.textContent();
+        const orderId = orderContentText?.match(/[0-9a-f]{24}/i)?.[0];
+        if (!orderId) {
+            throw new Error('Order confirmation did not contain a valid order ID.');
+        }
         return orderId;
     }
 }
