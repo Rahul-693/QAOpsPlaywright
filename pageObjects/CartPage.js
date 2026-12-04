@@ -1,5 +1,6 @@
 const {test, expect} = require('@playwright/test');
 
+//final commit
 class CartPage{
     constructor(page){
         this.page = page;
