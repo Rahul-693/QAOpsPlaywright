@@ -20,7 +20,7 @@ export default defineConfig({
     timeout: 5000,
   },
   reporter: 'html',
-
+  workers: 4,
   
   use: {
     

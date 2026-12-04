@@ -1,32 +1,22 @@
 const {test, expect} = require('@playwright/test');
+const {registerTestUser} = require('../utils/registerTestUser');
 
 test('Client login test', async ({page}) => {
     const productName = "ZARA COAT 3";
-    const email = "levi.ackerman@example.com";
+    const password = 'AttackOnTitan@123';
+    const email = await registerTestUser(page, password);
     const products = page.locator(".card-body");
-    await page.goto('https://rahulshettyacademy.com/client/#/auth/login', {
-    waitUntil: 'domcontentloaded'
-});
     await page.locator('//input[@id="userEmail"]').fill(email);
-    await page.locator('//input[@id="userPassword"]').fill('AttackOnTitan@123');
+    await page.locator('//input[@id="userPassword"]').fill(password);
     await page.locator('//input[@id="login"]').click();
     // await page.waitForLoadState('networkidle');
-    await page.locator('//div[@class="card-body"]/h5/b').first().waitFor();
-    // the commented above line is an alternate solution for the wait mechanism if the waitForLoadState('networkidle') 
-    // does not work. It waits for the first element to be visible before proceeding. it will not wait for the entire elements
-    const titles = await page.locator('//div[@class="card-body"]/h5/b').allTextContents();
-    console.log(titles);
-    const count = await products.count();
-    for (let i=0;i<count;++i){
-        if(await products.nth(i).locator("b").textContent() === productName){
-            await products.nth(i).locator("text= Add To Cart").click();
-            break;
-        }
-    }
-    await page.locator('[routerlink*="cart"]').click();
-    await page.locator('div li').first().waitFor();
-    const bool = await page.locator('h3:has-text("ZARA COAT 3")').isVisible();
-    expect(bool).toBeTruthy();
+    const product = products.filter({hasText: productName});
+    await expect(products.first()).toBeVisible();
+    await expect(product).toHaveCount(1);
+    await product.getByRole('button', {name: /Add To Cart/i}).click();
+    await page.locator('[routerlink*="/cart"]').click();
+    await expect(page.getByRole('heading', {name: 'My Cart'})).toBeVisible();
+    await expect(page.getByRole('heading', {name: productName})).toBeVisible();
     await page.locator('text=Checkout').click();
     await page.locator('[placeholder*="Country"]').pressSequentially('ind');
     const dropdown = page.locator(".ta-item");
@@ -47,15 +37,9 @@ test('Client login test', async ({page}) => {
     const orderId = orderContent.split(" ")[2];
     console.log(orderId);
     
-    await page.locator('button[routerlink*="myorders"]').click();
-    await page.locator("//tbody/tr/th").first().waitFor();
-    const orderIdList = await page.locator("//tbody/tr/th");
-    const orderCount = await orderIdList.count();
-    for(let i=0; i<orderCount;++i ){
-        if(await orderIdList.nth(i).textContent() === orderId){
-            const row = await page.locator("//tbody/tr").nth(i);
-            await row.locator("td button").nth(0).click();
-            break;
-        }
-    }
+    await page.getByRole('button', {name: /ORDERS/}).click();
+    const orderRow = page.locator('tbody tr').filter({hasText: orderId});
+    await expect(orderRow).toBeVisible();
+    await orderRow.locator('td button').first().click();
+    await expect(page.locator('.col-text')).toContainText(orderId);
 })

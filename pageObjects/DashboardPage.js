@@ -1,3 +1,5 @@
+const { expect } = require('@playwright/test');
+
 class DashboardPage {
     constructor(page) {
         this.page = page;
@@ -8,24 +10,20 @@ class DashboardPage {
     }
 
     async searchProductAddCart(productName) {
-        const titles = await this.productsName.allTextContents();
-        console.log(titles);
-        const count = await this.products.count();
-        for (let i = 0; i < count; ++i) {
-            if (await this.products.nth(i).locator("b").textContent() === productName) {
-                await this.products.nth(i).locator("text= Add To Cart").click();
-                break;
-            }
-        }
+        await expect(this.products.first()).toBeVisible();
+        const product = this.products.filter({hasText: productName});
+        await expect(product).toHaveCount(1);
+        await product.getByRole("button", {name: /Add To Cart/i}).click();
     }
 
     async navigateToCart(){
         await this.cart.click();
-        await this.page.locator('div li').first().waitFor();
+        await expect(this.page.getByRole('heading', {name: 'My Cart'})).toBeVisible();
     }
 
     async navigateToOrders(){
-        await this.orders.first().click();
+        await this.page.getByRole('button', {name: /ORDERS/}).click();
+        await expect(this.page.getByRole('heading', {name: 'Your Orders'})).toBeVisible();
     }
 }
 

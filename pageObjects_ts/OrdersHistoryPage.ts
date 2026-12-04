@@ -4,27 +4,23 @@ export class OrdersHistoryPage{
 
     page: Page;
     orderTable: Locator;
-    rows: Locator;
     orderedIdDetails: Locator;
     constructor(page: Page){
         this.page = page;
         this.orderTable = page.locator("//tbody/tr/th");
-        this.rows = page.locator("//tbody/tr");
         this.orderedIdDetails =page.locator(".col-text");
     }
 
-    async searchOrderAndSelect(orderId: any){
-        await this.orderTable.first().waitFor();
-        for(let i=0; i<await this.orderTable.count(); ++i){
-            if(await this.orderTable.nth(i).textContent() === orderId){
-                const row = await this.rows.nth(i);
-                await row.locator('td button').nth(0).click();
-                break;  
-            }
-        }
+    async searchOrderAndSelect(orderId: string){
+        const orderRow = this.orderTable.getByText(orderId, {exact: true}).locator('xpath=..');
+        await orderRow.locator('td button').first().click();
     }
-    async getOrderId(){
-        return await this.orderedIdDetails.textContent();
+    async getOrderId(): Promise<string>{
+        const orderId = await this.orderedIdDetails.textContent();
+        if (orderId === null) {
+            throw new Error('Order details did not contain an order ID.');
+        }
+        return orderId;
     }
 }
 
